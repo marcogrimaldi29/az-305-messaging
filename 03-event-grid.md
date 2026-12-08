@@ -197,7 +197,30 @@ Event Grid supports three filter types on subscriptions:
 | Azure IoT Hub | Device created, device deleted, telemetry |
 | Azure Machine Learning | Run completed, model registered |
 | Azure Maps | Geofence events |
-| Azure Service Bus | Active message count threshold (via Monitor) |
+| Azure Service Bus (**Premium only**) | Active or dead-letter messages available with no listeners, plus periodic notifications while messages are waiting |
+
+---
+
+## Event-Driven Architecture Patterns
+
+The study guide asks you to *"Recommend an event-driven architecture"*. On Azure that decision usually comes down to these choices:
+
+| Design question | Event Grid | Event Hubs |
+|-----------------|-----------|-----------|
+| What kind of events? | **Discrete** events: each one is a fact that something happened (BlobCreated, OrderPlaced) | A **stream** of related events analysed in sequence (telemetry, clickstream, logs) |
+| How do consumers get them? | **Push** to handlers (Basic), or **pull** from namespace topics (Standard) | **Pull**: consumers read the partitioned log at their own pace |
+| Can consumers go back in time? | No replay | **Replay** from any offset within retention |
+| Typical handler | Azure Functions, Logic Apps, webhooks, Service Bus / Storage queue | Stream Analytics, Databricks, Functions, Kafka consumers |
+
+Common patterns to recognise in scenarios:
+
+- **Reactive automation:** Azure resource events (system topics) trigger Functions or Logic Apps with no polling.
+- **Fan-out:** one event goes to many independent subscribers, each with its own filters.
+- **Claim-Check:** keep large payloads in Blob Storage and send only a reference in the event (Event Grid caps events at 1 MB).
+- **Event Grid → queue buffering:** route events to a Service Bus or Storage queue when the handler needs load levelling, retries under its own control, or ordered processing.
+- **Streaming ingestion + notification:** Event Hubs ingests the stream, and Event Grid announces when Capture writes a file.
+
+For the side-by-side decision table, see [05 — Feature Comparison § Events](/az-305-messaging/05-feature-comparison/#events-event-grid-vs-event-hubs).
 
 ---
 

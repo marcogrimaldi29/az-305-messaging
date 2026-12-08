@@ -20,7 +20,7 @@ mermaid: true
 [View on GitHub](https://github.com/marcogrimaldi29/az-305-messaging){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 > - 🎯 **Purpose:** Deep-dive study notes covering the four core Azure Messaging services tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.  
-> - 📅 **Version:** 2026  
+> - 📅 **Version:** 2026 — aligned with the [AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) *Skills measured as of April 17, 2026*  
 > - ✍️ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)  
 > - 🌐 **Published:** [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/)
 > - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/) · [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/)
@@ -44,12 +44,16 @@ This companion repository to the [AZ-305 Study Notes](https://marcogrimaldi29.co
 
 ## 🔑 Why Messaging Matters for AZ-305
 
-Messaging patterns surface across **various exam domains**:
+In the study guide (*Skills measured as of April 17, 2026*), messaging is tested **by name** in the infrastructure domain, and it supports skills in two other domains:
 
-- **Data Storage:** choosing Storage Queues vs Service Bus for decoupling
-- **Infrastructure Solutions:** event-driven architecture with Event Grid; high-throughput ingestion with Event Hubs
-- **Business Continuity:** Geo-DR (metadata only) and Geo-Replication (metadata and data) for Service Bus Premium and Event Hubs
-- **Well-Architected Framework:** reliability through async messaging; cost optimisation via tier selection
+| Exam domain (weight) | Skill measured | Where it's covered |
+|----------------------|----------------|--------------------|
+| **Design infrastructure solutions (30–35%)** › Design an application architecture | *Recommend a messaging architecture* | [01 — Service Bus](01-service-bus.md), [02 — Storage Queues](02-storage-queues.md), [05 — Feature Comparison](05-feature-comparison.md#messaging-architecture-vs-event-driven-architecture) |
+| **Design infrastructure solutions (30–35%)** › Design an application architecture | *Recommend an event-driven architecture* | [03 — Event Grid](03-event-grid.md), [04 — Event Hubs](04-event-hubs.md), [05 — Feature Comparison](05-feature-comparison.md#events-event-grid-vs-event-hubs) |
+| **Design data storage solutions (20–25%)** › Design data integration | *Recommend a solution for data integration* · *Recommend a solution for data analysis* | [04 — Event Hubs](04-event-hubs.md): ingestion, Capture to ADLS Gen2, Stream Analytics input |
+| **Design business continuity solutions (15–20%)** | *Recommend a recovery solution for Azure and hybrid workloads that meets recovery objectives* · *Recommend a high availability solution for semi-structured and unstructured data* | [05 — Geo-Redundancy & DR](05-feature-comparison.md#geo-redundancy--disaster-recovery): zone redundancy, Geo-DR (metadata only) vs Geo-Replication (metadata and data), GRS for queues |
+
+> 💡 The Azure Well-Architected Framework isn't a skill area in its own right, but its reliability and cost guidance is a useful lens for these questions: async messaging for resilience, and tier selection for cost.
 
 > ⚠️ The exam frequently presents **scenario-based questions** where multiple services *could* work — knowing the precise differentiators (message size limits, ordering guarantees, replay capability, dead-letter support) is what separates a correct answer from a plausible distractor.
 
