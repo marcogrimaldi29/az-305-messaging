@@ -7,7 +7,8 @@
 [![AZ-305 Main Notes](https://img.shields.io/badge/AZ--305-Main%20Notes-blue?logo=microsoftazure)](https://marcogrimaldi29.com/az-305-study-notes/)
 
 > - 🎯 **Goal:** Master the four Azure Messaging services for the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam  
-> - 📅 **Notes Version:** 2026  
+> - 📅 **Notes Version:** 2026 — aligned with the [AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) *Skills measured as of April 17, 2026*  
+> - 🧭 **Exam objectives:** Design infrastructure solutions › Design an application architecture › *Recommend a messaging architecture* and *Recommend an event-driven architecture*  
 > - 🌐 **Published site:** [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/)  
 > - ✍️ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)  
 > - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/) · [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/)
@@ -74,11 +75,11 @@ This repository gives you the precise differentiators to answer those questions 
 ## ✅ Key Study Tips for Messaging Questions
 
 - 🎯 Know the **exact message/event size limits** — they appear in scenario questions
-- 🔄 Distinguish **"message"** (queue, guaranteed once) from **"event"** (notification, no payload)
+- 🔄 Distinguish a **"message"** (a command or data the sender expects to be processed; delivered at-least-once) from an **"event"** (a lightweight notification that something happened; small payload, up to 1 MB in Event Grid)
 - 💰 Know when **Storage Queues beat Service Bus** on cost/simplicity
 - 📐 Know the **Event Grid vs Event Hubs** distinction: routing vs streaming
 - ⚡ Memorise **throughput units, partitions, retention days** for Event Hubs
-- 🔐 Know which features require **Service Bus Premium** (VNet, Geo-DR, sessions at scale)
+- 🔐 Know which features require **Service Bus Premium** (private endpoints and service endpoints, Geo-DR and Geo-Replication, customer-managed keys, messages up to 100 MB). Availability zones aren't one of them: they're automatic on every tier
 - 📊 SLA values for each service appear in availability scenario questions
 
 ---
