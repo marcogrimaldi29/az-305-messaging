@@ -58,14 +58,16 @@ flowchart TD
 |---------|-------------|-----------------|-------------|-------------|
 | **Primary pattern** | Message queue / pub-sub | Simple queue | Event routing | Event streaming |
 | **Message / event size** | 256 KB (Standard) / **100 MB** (Premium) | **64 KB** | **1 MB** | **1 MB** (Standard/Premium) / 256 KB (Basic) / **20 MB** (Dedicated) |
-| **Max queue / topic size** | 80 GB | **500 TB** | N/A (push) | N/A (log-based) |
+| **Max queue / topic size** | 1–80 GB | **500 TiB** per queue | N/A (push) | N/A (log-based) |
 | **Throughput** | Moderate | Moderate | Up to 5 MB/s (Basic) / 40 MB/s ingress (Standard) | **Millions/sec** |
 | **Ordering** | **FIFO with Sessions** | Best-effort (FIFO not guaranteed) | Not guaranteed | Per-partition only |
 | **At-least-once delivery** | ✅ | ✅ | ✅ | ✅ |
-| **Exactly-once delivery** | ✅ (peek-lock + settle) | ❌ | ❌ | ❌ |
+| **At-most-once delivery** | ✅ (ReceiveAndDelete) | ❌ | ❌ | ❌ |
+| **Exactly-once delivery** | ❌ (use idempotent consumers + duplicate detection) | ❌ | ❌ | ❌ |
+| **Receive without polling** | ✅ (long polling / push SDK) | ❌ (nonblocking receive) | ✅ (push, Basic) | ❌ (consumers pull) |
 | **Dead-letter queue** | ✅ Built-in | ❌ (manual) | ✅ (to Blob) | ❌ |
 | **Message replay** | ❌ | ❌ | ❌ | ✅ |
-| **Retention** | TTL configurable (≤7 days default) | TTL ≤7 days | 24-hour retry window (Basic) / up to 7 days (Standard namespace topics) | **1–90 days** |
+| **Retention** | TTL configurable (default unlimited; Basic max 14 days) | TTL default 7 days; can be infinite (`-1`) | 24-hour retry window (Basic) / up to 7 days (Standard namespace topics) | **1–90 days** |
 | **Transactions** | ✅ (within namespace) | ❌ | ❌ | ❌ |
 | **Pub/Sub (fan-out)** | ✅ (Topics) | ❌ | ✅ | ✅ (consumer groups) |
 | **Duplicate detection** | ✅ | ❌ | ❌ | ❌ |
@@ -75,8 +77,8 @@ flowchart TD
 | **Private Endpoints** | ✅ (Premium) | ✅ | ✅ (custom topics, domains, namespaces) | ✅ (Std+) |
 | **VNet integration** | ✅ (Premium) | ✅ (Storage FW) | ✅ (private endpoints; no service endpoints) | ✅ (Std+) |
 | **Geo-DR** | ✅ (Premium: Geo-DR or Geo-Replication) | ✅ (GRS/RA-GRS) | ⚠️ Metadata only, Microsoft-initiated (Basic; not namespaces) | ✅ (Geo-DR Std+; Geo-Replication Premium/Dedicated) |
-| **Availability Zones** | ✅ (Premium) | ✅ (ZRS option) | ✅ (built-in) | ✅ (all tiers, automatic) |
-| **SLA** | 99.9% / **99.99%** (Premium+AZ) | 99.9% / **99.99%** (RA-GRS read) | **99.99%** | 99.9% / **99.99%** (Dedicated) |
+| **Availability Zones** | ✅ (all tiers, automatic) | ✅ (ZRS option) | ✅ (built-in) | ✅ (all tiers, automatic) |
+| **SLA** | 99.9% / **99.99%** (Premium + AZ region + partitioning) | 99.9% / **99.99%** (RA-GRS read) | **99.99%** | 99.9% / **99.99%** (Dedicated) |
 | **Pricing model** | Per operation / Per MU | Per operation | Per operation (per million) | Per TU / PU / CU |
 | **Relative cost** | Medium | **Lowest** | Low | Medium–High |
 
@@ -95,11 +97,12 @@ Use this table when a scenario describes a **queue-based** decoupling need:
 | Transactions across queue operations | ✅ | ❌ |
 | Message > 64 KB | ✅ | ❌ |
 | Fan-out (pub/sub) needed | ✅ (Topics) | ❌ |
-| Long polling beyond 20s | ✅ | ❌ (max 20s) |
+| Receive without polling (long polling / push) | ✅ | ❌ (nonblocking receive only) |
+| At-most-once delivery option | ✅ (ReceiveAndDelete) | ❌ |
 | Queue > 80 GB | ❌ | ✅ |
 | Lowest cost acceptable | ❌ | ✅ |
 | REST-only consumer (legacy) | ✅ | ✅ |
-| Audit log of all queue operations | Limited | ✅ (Storage analytics) |
+| Server-side log of all queue transactions | ❌ | ✅ (Storage logging) |
 
 ---
 
@@ -123,12 +126,30 @@ Use this table when a scenario describes an **event-driven** or **streaming** ne
 
 ---
 
+## Messaging Architecture vs Event-Driven Architecture
+{: #messaging-architecture-vs-event-driven-architecture }
+
+The study guide lists two separate skills under *Design infrastructure solutions › Design an application architecture*: **"Recommend a messaging architecture"** and **"Recommend an event-driven architecture"**. Read the scenario for which one it's asking about:
+
+| Question to ask | Messaging architecture → Service Bus / Storage Queues | Event-driven architecture → Event Grid / Event Hubs |
+|-----------------|------------------------------------------------------|-----------------------------------------------------|
+| What does the sender send? | A **command** or unit of work ("process this order") | A **fact** that something happened ("order placed", "blob created") |
+| What does the sender expect? | That the message gets **processed**, usually by one consumer | Nothing: any number of subscribers can react, or none |
+| Delivery style | Consumer **pulls** and settles each message (lock / lease) | **Push** to handlers (Event Grid) or **pull** from a log (Event Hubs) |
+| Ordering | FIFO with Service Bus **Sessions** | Not guaranteed (Event Grid); per partition (Event Hubs) |
+| Reprocessing | Dead-letter queue, then resubmit | **Replay** from an offset (Event Hubs only) |
+| Typical patterns | Load levelling, competing consumers, pub/sub with topics, transactions, sagas | Reactive automation, fan-out, streaming ingestion, Claim-Check |
+
+> 💡 Real designs often combine them: Event Grid announces that a blob arrived, and a Service Bus queue buffers the work so workers can process it reliably.
+
+---
+
 ## SLA Comparison
 
 | Service | Tier | SLA |
 |---------|------|-----|
 | Service Bus | Basic / Standard | 99.9% |
-| Service Bus | Premium + Availability Zones | **99.99%** |
+| Service Bus | Premium + AZ region + partitioning | **99.99%** |
 | Storage Queues | Standard (LRS/GRS) | 99.9% |
 | Storage Queues | Standard (RA-GRS, read) | **99.99%** (read) |
 | Event Grid | All (Custom / System Topics) | **99.99%** |
@@ -158,8 +179,8 @@ Use this table when a scenario describes an **event-driven** or **streaming** ne
 
 | Service | Retention | Replay? |
 |---------|-----------|---------|
-| Storage Queues | TTL ≤ 7 days (messages deleted on dequeue) | ❌ |
-| Service Bus | TTL configurable (messages deleted on settlement) | ❌ |
+| Storage Queues | TTL default 7 days, can be infinite (messages deleted by the consumer after processing) | ❌ |
+| Service Bus | TTL configurable; default unlimited, Basic max 14 days (messages deleted on settlement) | ❌ |
 | Event Grid | Basic: 24-hour retry window. Standard: up to 7 days on namespace topics | ❌ |
 | Event Hubs | 1–90 days (log-based, not deleted on read) | ✅ |
 
@@ -179,6 +200,7 @@ Use this table when a scenario describes an **event-driven** or **streaming** ne
 ---
 
 ## Geo-Redundancy & Disaster Recovery
+{: #geo-redundancy--disaster-recovery }
 
 | Service | Built-in Geo-Redundancy | Active-Active | Notes |
 |---------|------------------------|---------------|-------|

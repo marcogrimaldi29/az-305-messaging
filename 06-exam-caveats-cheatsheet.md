@@ -84,7 +84,7 @@ Plan partitions upfront based on expected parallelism. On Basic and Standard, mo
 ---
 
 ### Trap 8 — SLA 99.99% without Premium SKU is only Event Grid
-> Service Bus: 99.99% requires **Premium + Availability Zones**  
+> Service Bus: 99.99% requires **Premium** in a region **with availability zones**, **with partitioning**  
 > Event Hubs: 99.99% requires **Dedicated cluster**  
 > Storage Queues: 99.99% read-only via **RA-GRS** (not write)  
 > Event Grid: **99.99% on all tiers** — no Premium required
@@ -116,7 +116,23 @@ Cross-namespace atomic operations require saga patterns or compensating transact
 ---
 
 ### Trap 12 — Storage Queue message TTL can be set to infinite (`-1`)
-> A TTL of `-1` on a Storage Queue message means it **never expires**. Most candidates assume 7 days is the hard maximum, but infinite TTL is valid.
+> A TTL of `-1` on a Storage Queue message means it **never expires**. Most candidates assume 7 days is the hard maximum, but 7 days is only the **default**: any positive TTL, or infinite TTL, is valid.
+
+---
+
+### Trap 13 — Storage Queues can't long-poll or push
+> ❌ "Use Storage Queues so consumers can wait for messages without polling"  
+> ✅ Storage Queue receives are **nonblocking**: an empty queue returns immediately
+
+Long polling (a blocking receive) and push-style processors are **Service Bus** features. With Storage Queues, the consumer, or the Azure Functions queue trigger, polls on an interval.
+
+---
+
+### Trap 14 — Availability zones aren't a premium feature
+> ❌ "Upgrade to Service Bus Premium to make the namespace zone-redundant"  
+> ✅ Service Bus and Event Hubs are **zone-redundant automatically on every tier** in regions with availability zones, at no extra cost
+
+The one exception is an **Event Hubs Dedicated** cluster: you request zone redundancy at creation, with at least **3 CUs**. What Premium adds for resilience is **Geo-DR / Geo-Replication** across regions (and, for Service Bus, the higher SLA with partitioning).
 
 ---
 
@@ -136,8 +152,8 @@ Cross-namespace atomic operations require saga patterns or compensating transact
 
 | Service | Retention |
 |---------|-----------|
-| Storage Queues | ≤ 7 days (or infinite with `-1`) |
-| Service Bus | Configurable; default 14 days |
+| Storage Queues | Default 7 days; any positive TTL or infinite (`-1`) |
+| Service Bus | Configurable; default unlimited (Basic: 14 days max) |
 | Event Grid | 24-hour retry window (Basic); up to 7 days on namespace topics (Standard) |
 | Event Hubs Standard | **1–7 days** |
 | Event Hubs Premium/Dedicated | **1–90 days** |
@@ -147,7 +163,7 @@ Cross-namespace atomic operations require saga patterns or compensating transact
 | Service / Tier | SLA |
 |---------------|-----|
 | Service Bus Basic / Standard | **99.9%** |
-| Service Bus Premium + AZ | **99.99%** |
+| Service Bus Premium + AZ region + partitioning | **99.99%** |
 | Storage Queues LRS/GRS | **99.9%** |
 | Storage Queues RA-GRS (read) | **99.99%** |
 | Event Grid (all tiers) | **99.99%** |
@@ -230,7 +246,8 @@ flowchart TD
 | Lowest cost queue, no special features | **Storage Queues** |
 | Private endpoint, no premium cost | **Storage Queues** (Storage account); also Event Hubs Standard and Event Grid custom topics |
 | 99.99% SLA, no premium fee | **Event Grid** |
-| 99.99% SLA on Service Bus | Premium + **Availability Zones** |
+| 99.99% SLA on Service Bus | **Premium** in an AZ region, **with partitioning** |
+| Receive without polling (long polling / push) | **Service Bus** (not Storage Queues) |
 | 99.99% SLA on Event Hubs | **Dedicated** |
 | Atomic write across queues | **Service Bus Transactions** (same namespace) |
 | Large messages > 256 KB | **Service Bus Premium** |
@@ -245,6 +262,7 @@ flowchart TD
 
 Before sitting the exam, verify you can answer these without hesitation:
 
+- [ ] Which study guide objectives test messaging? (*Design infrastructure solutions › Design an application architecture*: recommend a **messaging** architecture and an **event-driven** architecture)
 - [ ] What feature enables FIFO in Service Bus?
 - [ ] What SKU tiers support Service Bus Topics?
 - [ ] Which services support private endpoints without a premium tier?
