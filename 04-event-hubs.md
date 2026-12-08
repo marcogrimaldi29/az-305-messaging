@@ -72,9 +72,9 @@ Partitions are the unit of parallelism in Event Hubs. Each partition is an indep
 
 | Property | Detail |
 |----------|--------|
-| Default partitions | 4 (Standard/Premium) |
+| Partition count | Chosen when the event hub is created: from 1 up to the tier maximum |
 | Max partitions per event hub | 32 (Basic / Standard) / **100** (Premium) / **1,024** (Dedicated) |
-| Partition count | **Fixed at creation** in Basic and Standard; can be **increased, never decreased**, in Premium and Dedicated |
+| Changing the count | **Fixed at creation** in Basic and Standard; can be **increased, never decreased**, in Premium and Dedicated |
 | Ordering guarantee | Guaranteed **within a partition** |
 | Partition routing | By partition key (hash) or round-robin |
 
@@ -95,7 +95,8 @@ Unlike queues, Event Hubs retains events for a configurable **retention period**
 
 | Property | Detail |
 |----------|--------|
-| Default retention | **1 day** |
+| Default retention | **1 hour** |
+| Max retention (Basic) | **1 day** |
 | Max retention (Standard) | **7 days** |
 | Max retention (Premium) | **90 days** |
 | Max retention (Dedicated) | **90 days** |
@@ -110,17 +111,20 @@ Unlike queues, Event Hubs retains events for a configurable **retention period**
 
 | SKU | Capacity Unit | Ingress | Egress |
 |-----|--------------|---------|--------|
-| **Standard** | Throughput Unit (TU) | 1 MB/s or 1,000 events/s per TU | 2 MB/s per TU |
-| **Premium** | Processing Unit (PU) | ~1 GB/s per PU (much higher) | Proportional |
-| **Dedicated** | Capacity Unit (CU) | ~1 GB/s per CU | Proportional |
+| **Basic / Standard** | Throughput Unit (TU) | 1 MB/s or 1,000 events/s per TU (hard throttle) | 2 MB/s or 4,096 events/s per TU |
+| **Premium** | Processing Unit (PU) | No fixed throttle; roughly **5–10 MB/s per PU**, depending on the workload | Roughly **10–20 MB/s per PU** |
+| **Dedicated** | Capacity Unit (CU) | No fixed throttle; depends on the workload (single-tenant cluster) | Depends on the workload |
 
 **Standard limits:**
-- Max 40 TUs per namespace (soft limit; can be raised)
-- Auto-inflate: ✅ Automatically scales TUs up to a configured max
+- Max **40 TUs** per namespace. That's the ceiling for the tier: beyond it, move to Premium or Dedicated
+- Auto-inflate: ✅ Automatically scales TUs **up** to a configured max (never back down)
 
 **Premium limits:**
-- 1–16 PUs per namespace
-- Fixed price per PU regardless of usage volume
+- 1, 2, 4, 6, 8, 10, 12 or 16 PUs per namespace
+- Fixed price per PU; ingress events and Capture are included
+
+**Dedicated limits:**
+- 10 CUs self-service per cluster; more through a support request
 
 > ⚠️ **Exam Caveat:** Standard caps at **40 TUs** per namespace, which is **40 MB/s ingress**. For higher throughput, use **Premium** or **Dedicated**. Auto-inflate is only available on Standard.
 
@@ -141,12 +145,12 @@ Unlike queues, Event Hubs retains events for a configurable **retention period**
 | **IP firewall** | ❌ | ✅ | ✅ | ✅ |
 | **Geo-DR** | ❌ | ✅ | ✅ | ✅ |
 | **Geo-Replication** | ❌ | ❌ | ✅ | ✅ |
-| **Availability Zones** | ✅ (auto) | ✅ (auto) | ✅ (auto) | ✅ (needs a minimum number of CUs) |
+| **Availability Zones** | ✅ (auto) | ✅ (auto) | ✅ (auto) | ✅ (requested at cluster creation; minimum **3 CUs**) |
 | **Customer-managed keys** | ❌ | ❌ | ✅ | ✅ |
 | **Max partitions (per event hub)** | 32 | 32 | 100 | 1,024 |
 | **Add partitions after creation** | ❌ | ❌ | ✅ | ✅ |
 | **Dedicated cluster** | ❌ | ❌ | ❌ | ✅ |
-| **Pricing** | Per TU | Per TU | Per PU | Per CU (hourly) |
+| **Pricing** | Per TU + ingress events | Per TU + ingress events | Per PU | Per CU (hourly) |
 
 ---
 
@@ -159,21 +163,21 @@ Unlike queues, Event Hubs retains events for a configurable **retention period**
 | Premium | **99.95%** |
 | Dedicated | **99.99%** |
 
-> ⚠️ **Exam Caveat:** Event Hubs Dedicated is the only tier with a **99.99% SLA**. Availability zones aren't what sets it apart: every tier is zone-redundant automatically in regions that have them.
+> ⚠️ **Exam Caveat:** Event Hubs Dedicated is the classic answer for a **99.99% SLA**. Availability zones aren't what sets it apart: Basic, Standard and Premium are zone-redundant automatically in regions that have zones, and Dedicated clusters get it when requested with at least 3 CUs. Namespaces created on older, non-zonal clusters can't be converted; create a new namespace instead. Microsoft's reliability guidance only says the SLA is "higher" for Premium and Dedicated, so check per-tier figures against the current [SLA for Online Services](https://aka.ms/CSLA).
 
 ---
 
 ## Event Hubs Capture
 
-Capture automatically delivers the streaming data to **Azure Blob Storage** or **Azure Data Lake Storage Gen2** in **Avro or Parquet format** — without writing any consumer code. This is the primary way to persist event streams for long-term analytics.
+Capture automatically delivers the streaming data to **Azure Blob Storage** or **Azure Data Lake Storage Gen2** in **Apache Avro** format, without writing any consumer code. This is the primary way to persist event streams for long-term analytics (the *data integration* skill in the study guide).
 
 | Property | Detail |
 |----------|--------|
-| Output format | **Apache Avro** (default) or **Parquet** |
-| Destination | Azure Blob Storage or ADLS Gen2 |
-| Trigger | Time window (min 1 min) or size window (min 10 MB) |
+| Output format | **Apache Avro** (native). **Parquet** only through the Azure Stream Analytics no-code editor, to ADLS Gen2 |
+| Destination | Azure Blob Storage or ADLS Gen2 (non-premium storage accounts) |
+| Trigger | Time window (**1–15 min**) or size window (**10–500 MB**), whichever comes first |
 | Availability | Standard, Premium, Dedicated (NOT Basic) |
-| Cost | Charged per Capture-hour plus storage costs |
+| Cost | **Standard:** billed per TU-hour. **Premium and Dedicated:** included. Plus storage costs |
 
 > ⚠️ **Exam Caveat:** Event Hubs Capture requires **Standard tier or above** — it is not available on Basic.
 

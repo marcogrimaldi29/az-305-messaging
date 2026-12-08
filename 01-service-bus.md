@@ -65,12 +65,13 @@ The top-level container for all Service Bus entities (queues, topics, subscripti
 
 | Property | Detail |
 |----------|--------|
-| Delivery model | At-least-once; exactly-once via peek-lock + settlement |
+| Delivery model | **At-least-once** (PeekLock, the default) or **at-most-once** (ReceiveAndDelete). There's no exactly-once guarantee: make consumers idempotent, and use duplicate detection on the send side |
 | Message ordering | FIFO guaranteed only when using **Sessions** |
 | Competing consumers | ✅ Multiple receivers can pull from the same queue |
-| Max message size | **256 KB** (Standard) / **100 MB** (Premium, large message support) |
-| Max queue size | 1 GB – 80 GB (configurable at creation) |
-| Max message TTL | Configurable; default 14 days |
+| Receive behaviour | Blocking receive (long polling over AMQP) and push-style SDK processors: consumers don't have to busy-poll |
+| Max message size | **256 KB** (Basic/Standard) / **100 MB** (Premium over AMQP: the default is 1 MB per entity, raised per queue or topic) |
+| Max queue size | 1–5 GB on Basic/Standard (**80 GB** with partitioning); **80 GB** on Premium. Can be changed after creation |
+| Message TTL | Entity default is effectively unlimited on Standard/Premium; on **Basic** the default and maximum is **14 days** |
 | Dead-letter queue | ✅ Automatic sub-queue for failed / expired messages |
 
 ### Topics & Subscriptions
@@ -98,7 +99,7 @@ Every queue and subscription has an automatic **sub-queue** (`$DeadLetterQueue`)
 ### Duplicate Detection
 When enabled, Service Bus stores a hash of `MessageId` for a configurable **history window** (default 10 min, max 7 days) and silently discards duplicate sends.
 
-> ⚠️ **Exam Caveat:** Duplicate detection history window must be set at entity creation and cannot be changed on an existing entity.
+> ⚠️ **Exam Caveat:** Duplicate detection can only be **enabled or disabled when the queue or topic is created**. The history window (20 seconds to 7 days) can be changed later, but turning the feature on for an existing entity means creating a new one and forwarding to it.
 
 ---
 
@@ -119,7 +120,9 @@ When enabled, Service Bus stores a hash of `MessageId` for a configurable **hist
 | **Private Endpoints** | ❌ | ❌ | ✅ |
 | **Geo-Disaster Recovery** | ❌ | ❌ | ✅ |
 | **Geo-Replication** | ❌ | ❌ | ✅ |
-| **Availability Zones** | ❌ | ❌ | ✅ |
+| **Availability Zones** | ✅ (automatic) | ✅ (automatic) | ✅ (automatic) |
+| **Partitioning** | Per entity (16 partitions) | Per entity (16 partitions) | Per namespace (1, 2 or 4), set at creation |
+| **Event Grid integration** | ❌ | ❌ | ✅ |
 | **Dedicated resources** | ❌ | ❌ | ✅ (Messaging Units) |
 | **Customer-managed keys** | ❌ | ❌ | ✅ |
 
@@ -128,6 +131,7 @@ When enabled, Service Bus stores a hash of `MessageId` for a configurable **hist
 > - VNet integration and Private Endpoints require **Premium**
 > - Geo-DR and Geo-Replication require **Premium**
 > - Large messages (>256 KB) require **Premium**
+> - Availability zones are **not** a Premium differentiator: every tier is zone-redundant automatically, at no extra cost, in regions that have zones
 
 ---
 
@@ -153,9 +157,9 @@ Premium namespaces are provisioned in **Messaging Units (MUs)** — dedicated co
 |-----|-----------|
 | Basic | **99.9%** |
 | Standard | **99.9%** |
-| Premium | **99.9%** (single AZ) / **99.99%** (with Availability Zones) |
+| Premium | **99.9%** / **99.99%** (in a region with availability zones, with partitioning) |
 
-> ⚠️ **Exam Caveat:** The SLA uplift to **99.99%** on Premium requires Availability Zones to be **enabled at namespace creation** — it cannot be added after the fact.
+> ⚠️ **Exam Caveat:** Microsoft's reliability guidance says the higher Service Bus SLA needs **all three** of: the **Premium** tier, a region **with availability zones**, and **partitioning**. Zone redundancy itself is automatic, so there's nothing to turn on. Partitioning is chosen when you create a Premium namespace and can't be added later. Check the figures against the current [SLA for Online Services](https://aka.ms/CSLA).
 
 ---
 
@@ -248,6 +252,7 @@ flowchart TD
 | Replay messages after consumer failure | Service Bus does **not** support replay — use Event Hubs |
 | Dead-letter failed messages automatically | Service Bus **Dead-Letter Queue** |
 | Duplicate sends must be silently dropped | Service Bus **Duplicate Detection** |
+| Start a receiver only when messages arrive and nobody is listening | Service Bus **Premium** + **Event Grid** events (`ActiveMessagesAvailableWithNoListeners`) |
 
 ---
 
