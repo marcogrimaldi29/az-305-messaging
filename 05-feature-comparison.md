@@ -221,7 +221,3 @@ The study guide lists two separate skills under *Design infrastructure solutions
 | Storage Queues | `Storage Queue Data Contributor`, `Message Sender`, `Message Processor` |
 | Event Grid | `EventGrid Contributor`, `EventGrid Data Sender` |
 | Event Hubs | `Azure Event Hubs Data Owner`, `Data Sender`, `Data Receiver` |
-
----
-
-[← 04 — Azure Event Hubs](/az-305-messaging/04-event-hubs/) | [06 — Exam Caveats & Cheatsheet →](/az-305-messaging/06-exam-caveats-cheatsheet/)

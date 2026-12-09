@@ -239,7 +239,3 @@ For the side-by-side decision table, see [05 — Feature Comparison § Events](/
 | Consumers must pull events at their own pace | **Event Grid Standard** (namespace topics, pull delivery) |
 | High-throughput telemetry stream (millions/sec) | **NOT Event Grid** → use **Event Hubs** |
 | Audit all resource changes across a subscription | **Event Grid** (Azure Resource Manager system topic → Storage) |
-
----
-
-[← 02 — Azure Storage Queues](/az-305-messaging/02-storage-queues/) | [04 — Azure Event Hubs →](/az-305-messaging/04-event-hubs/)

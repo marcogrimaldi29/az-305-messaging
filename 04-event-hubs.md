@@ -251,7 +251,3 @@ Event Hubs includes a built-in **Schema Registry** (Standard and above) for mana
 | Add partitions after the event hub is live | **Premium or Dedicated** (Basic and Standard need a new event hub) |
 | Multiple independent analytics pipelines on same stream | **Event Hubs Consumer Groups** |
 | Guaranteed event ordering across all partitions | NOT possible in Event Hubs — ordering is per-partition only |
-
----
-
-[← 03 — Azure Event Grid](/az-305-messaging/03-event-grid/) | [05 — Feature Comparison →](/az-305-messaging/05-feature-comparison/)

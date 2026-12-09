@@ -253,7 +253,3 @@ flowchart TD
 | Dead-letter failed messages automatically | Service Bus **Dead-Letter Queue** |
 | Duplicate sends must be silently dropped | Service Bus **Duplicate Detection** |
 | Start a receiver only when messages arrive and nobody is listening | Service Bus **Premium** + **Event Grid** events (`ActiveMessagesAvailableWithNoListeners`) |
-
----
-
-[← Back to Home](/az-305-messaging/) | [02 — Azure Storage Queues →](/az-305-messaging/02-storage-queues/)
