@@ -66,7 +66,7 @@ flowchart LR
 
 ### Events vs Messages
 
-| | Event | Message |
+| Property | Event | Message |
 |---|-------|---------|
 | **Definition** | Lightweight notification of a state change | Data to be processed or transferred |
 | **Payload** | Small (default max **1 MB**) | Larger (Service Bus up to 100 MB) |

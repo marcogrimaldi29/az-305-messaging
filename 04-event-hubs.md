@@ -205,7 +205,7 @@ Event Hubs Geo-DR pairs a **primary** and **secondary** namespace. Like Service 
 
 For event data, Event Hubs also has **Geo-Replication**. Both options need a customer-initiated failover or promotion; Microsoft never fails over for you.
 
-| | Geo-DR | Geo-Replication |
+| Property | Geo-DR | Geo-Replication |
 |---|--------|-----------------|
 | **Tiers** | Standard, Premium, Dedicated | **Premium, Dedicated** (same tier in both regions) |
 | **Replicates** | Metadata only: event hubs, consumer groups and their settings | Metadata, **event data** and **consumer offsets** |

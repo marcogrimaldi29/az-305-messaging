@@ -147,3 +147,18 @@ th {
 pre.highlight {
   border-radius: 0.4rem;
 }
+
+// ── Scrollable regions: focus ring ────────────────────────────────────
+// The script in head_custom.html makes anything that scrolls sideways
+// focusable, so it needs a visible focus indicator too: #fb923c is 6.6:1
+// on the #27262b page and 7.7:1 on the #2a1508 table header. Tables sit
+// inside .table-wrapper, which would clip an outline drawn outside them,
+// so theirs is drawn just inside the edge.
+[data-a11y-scroll]:focus-visible {
+  outline:        2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+table[data-a11y-scroll]:focus-visible {
+  outline-offset: -2px;
+}
