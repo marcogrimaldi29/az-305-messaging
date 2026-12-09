@@ -275,7 +275,3 @@ Before sitting the exam, verify you can answer these without hesitation:
 - [ ] Which Event Hubs tiers can add partitions after creation, and what does that do to ordering?
 - [ ] What is the max event size in Event Grid?
 - [ ] What is the maximum retention period for Event Hubs?
-
----
-
-[← 05 - Feature Comparison](/az-305-messaging/05-feature-comparison/) | [Back to Home →](/az-305-messaging/)

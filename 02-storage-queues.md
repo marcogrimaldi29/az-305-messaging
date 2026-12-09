@@ -166,7 +166,3 @@ You can alert on `ApproximateMessageCount` to detect growing backlogs.
 | Transactions across queue operations | Azure **Service Bus** |
 | Simple trigger for Azure Functions, lowest cost | Azure **Storage Queue trigger** |
 | Consumers must receive without polling (long polling / push) | Azure **Service Bus** (Storage Queues receive is nonblocking) |
-
----
-
-[← 01 — Azure Service Bus](/az-305-messaging/01-service-bus/) | [03 — Azure Event Grid →](/az-305-messaging/03-event-grid/)
