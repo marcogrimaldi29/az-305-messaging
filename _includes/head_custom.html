@@ -256,6 +256,115 @@
 })();
 </script>
 
+<!-- ── Accessibility helpers ──────────────────────────────
+  Adapted from DP-700 Study Notes:
+    1. Anything that scrolls sideways (tables, code blocks, diagrams)
+       becomes focusable and named after the nearest heading above it,
+       so keyboard users can scroll it with the arrow keys (2.1.1).
+       The tables above are display: block, so the <table> itself is
+       what scrolls: it gets tabindex and a name but keeps its table
+       role. Other scrollers also become a labelled region.
+    2. Task-list checkboxes are labelled with their item's text (4.1.2).
+───────────────────────────────────────────────────────── -->
+<script>
+(function () {
+  var SCROLLERS = ".main-content table, .main-content .table-wrapper, .main-content pre, " +
+                  ".main-content div.highlight, .main-content .mermaid";
+
+  function cleanText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll(".anchor-heading").forEach(function (a) { a.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim()
+      // Leading emoji are read out by name, so leave them out of labels.
+      .replace(/^[←-⯿\u{1F000}-\u{1FAFF}️‍\s]+/u, "");
+  }
+
+  // Nearest h2–h4 before the element, in document order.
+  function headingBefore(el) {
+    var heads = document.querySelectorAll(".main-content h2, .main-content h3, .main-content h4");
+    var found = null;
+    heads.forEach(function (h) {
+      if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) { found = h; }
+    });
+    return found ? cleanText(found) : document.title.split(" | ")[0];
+  }
+
+  function regionLabel(el) {
+    if (el.tagName === "TABLE" || el.querySelector("table")) { return "Table: " + headingBefore(el); }
+    if (el.matches(".mermaid") || el.querySelector(".language-mermaid, svg")) { return "Diagram: " + headingBefore(el); }
+    return "Code: " + headingBefore(el);
+  }
+
+  function labelScrollRegions() {
+    var used = {};
+    document.querySelectorAll(SCROLLERS).forEach(function (el) {
+      var overflow = getComputedStyle(el).overflowX;
+      var scrolls = (overflow === "auto" || overflow === "scroll") &&
+                    el.scrollWidth > el.clientWidth + 1;
+      var isTable = el.tagName === "TABLE";
+      if (scrolls) {
+        // Number repeats, e.g. two tables under one heading, so each
+        // name is unique.
+        var label = regionLabel(el);
+        used[label] = (used[label] || 0) + 1;
+        if (used[label] > 1) { label += " (" + used[label] + ")"; }
+        el.setAttribute("tabindex", "0");
+        if (!isTable) { el.setAttribute("role", "region"); }
+        el.setAttribute("aria-label", label);
+        el.setAttribute("data-a11y-scroll", "");
+      } else if (el.hasAttribute("data-a11y-scroll")) {
+        el.removeAttribute("tabindex");
+        el.removeAttribute("role");
+        el.removeAttribute("aria-label");
+        el.removeAttribute("data-a11y-scroll");
+      }
+    });
+  }
+
+  function labelChecklists() {
+    document.querySelectorAll("input.task-list-item-checkbox").forEach(function (box) {
+      var item = box.closest("li");
+      var text = "";
+      item.childNodes.forEach(function (n) {
+        if (n.nodeType === 3 || (n.nodeType === 1 && !/^(UL|OL)$/.test(n.tagName))) {
+          text += n.textContent;
+        }
+      });
+      box.setAttribute("aria-label", text.replace(/\s+/g, " ").trim());
+    });
+  }
+
+  function debounce(fn, ms) {
+    var t;
+    return function () { clearTimeout(t); t = setTimeout(fn, ms); };
+  }
+
+  function init() {
+    labelChecklists();
+    labelScrollRegions();
+    var relabel = debounce(labelScrollRegions, 200);
+    window.addEventListener("resize", relabel);
+    window.addEventListener("load", relabel);
+    // Mermaid draws its diagrams after the page loads, which can change
+    // what scrolls.
+    var main = document.querySelector(".main-content");
+    if (main) {
+      new MutationObserver(function (records) {
+        if (records.some(function (r) { return r.target.closest && r.target.closest(".language-mermaid, .mermaid"); })) {
+          relabel();
+        }
+      }).observe(main, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
 <!-- Related to Umami -->
 <!-- Umami Analytics - GDPR-friendly / cookieless configuration --> 
 {%- if jekyll.environment == "production" -%}
