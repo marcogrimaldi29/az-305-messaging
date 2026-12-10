@@ -194,6 +194,8 @@ The one exception is an **Event Hubs Dedicated** cluster: you request zone redun
 
 ## ⚡ Decision Tree — Choosing the Right Service
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart TD
     Start(["Start: What is the\nprimary requirement?"])
@@ -216,6 +218,9 @@ flowchart TD
     F -->|Yes| SQ["📦 Storage Queues"]
     F -->|No| SB2["📨 Service Bus\n(still a fine choice)"]
 ```
+
+<figcaption>Decision tree: Event Hubs for event streams at massive scale, Event Grid for Azure service state changes (system topic) or custom notifications and serverless triggers (custom topic), Service Bus for ordering, dead-lettering, transactions or fan-out, and Storage Queues for very cheap, simple queues over 80 GB; otherwise Service Bus.</figcaption>
+</figure>
 
 ---
 

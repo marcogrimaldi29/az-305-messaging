@@ -32,6 +32,8 @@ Azure Service Bus is a **fully managed enterprise message broker** that decouple
 
 Service Bus is the correct choice when you need **guaranteed delivery, ordering, duplicate detection, dead-lettering, or transactions** — capabilities that Storage Queues do not offer.
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart LR
     P["Producer\n(app / function)"]
@@ -53,6 +55,9 @@ flowchart LR
     Q --> C2
     S1 --> C3
 ```
+
+<figcaption>A producer sends to a queue, where competing consumers share the messages, and to a topic, whose subscriptions each filter their own copy for their own consumer.</figcaption>
+</figure>
 
 ---
 
@@ -226,6 +231,8 @@ The default receive mode. The broker locks the message for a configurable lock d
 
 ## Integration Patterns
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart TD
     A["Competing Consumers\n(Scale-out workers)"] --> Q["Service Bus Queue"]
@@ -236,6 +243,9 @@ flowchart TD
     C["Ordered FIFO Processing"] --> QS["Queue + Sessions"]
     D["Saga / Workflow"] --> TX["Transactions across entities"]
 ```
+
+<figcaption>Service Bus patterns: competing consumers read from a queue, pub/sub fan-out gives each service its own topic subscription, ordered FIFO processing uses a queue with sessions, and sagas use transactions across entities.</figcaption>
+</figure>
 
 ---
 

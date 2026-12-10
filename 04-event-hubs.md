@@ -29,6 +29,8 @@ Azure Event Hubs is a **big-data streaming platform and event ingestion service*
 
 Event Hubs is Azure's **Apache Kafka-compatible** streaming service. Kafka clients can connect to Event Hubs without code changes.
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart LR
     subgraph Producers["Producers (Publishers)"]
@@ -59,6 +61,9 @@ flowchart LR
     P0 & P1 & P2 & P3 --> CG2
     P0 & P1 & P2 & P3 --> CG3
 ```
+
+<figcaption>Producers send events over AMQP, HTTPS or the Kafka protocol to an event hub split into partitions, and each consumer group, such as analytics, machine learning or Capture, reads every partition independently.</figcaption>
+</figure>
 
 ---
 

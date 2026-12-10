@@ -29,6 +29,8 @@ Azure Storage Queues (Azure Queue Storage) are a **queue service that's part of 
 
 Storage Queues are part of the **Azure Storage account** — the same account that hosts Blob containers, File shares, and Tables — meaning there is no separate resource to provision.
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart LR
     A["Producer\n(Web App / Function)"]
@@ -41,6 +43,9 @@ flowchart LR
     Q -->|"Dequeue + visibility timeout"| B1
     Q -->|"Dequeue + visibility timeout"| B2
 ```
+
+<figcaption>A producer enqueues messages over REST or the SDK into a queue in a storage account, and competing consumers dequeue them under a visibility timeout.</figcaption>
+</figure>
 
 ---
 

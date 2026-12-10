@@ -25,6 +25,8 @@ mermaid: true
 
 ## The Big Picture — When to Use Which
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart TD
     Q1{"Do you need\nhigh-throughput streaming\n≥ 100K events/sec?"}
@@ -49,6 +51,9 @@ flowchart TD
     Q5 -->|Yes| SQ
     Q5 -->|No| SB
 ```
+
+<figcaption>Which service? Event Hubs for high-throughput streaming or replay, Event Grid for notifications of a state change, Service Bus for ordering, dead-lettering or transactions, and Storage Queues for more than 80 GB of simple queueing; otherwise Service Bus.</figcaption>
+</figure>
 
 ---
 

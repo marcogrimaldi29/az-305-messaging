@@ -38,13 +38,16 @@ body .site-title     { color: #fb923c !important; }
 
 
 // ── Section 3: Navigation links ───────────────────────────────────────
-body .nav-list .nav-list-link              { color: #e8b897; }
+// The theme's hover and active rules are .nav-list .nav-list-item
+// .nav-list-link, so these match that and add body to win. On the sidebar
+// the #fb923c link is 7.0:1 to 7.2:1 across the theme's active gradient.
+body .nav-list .nav-list-item .nav-list-link        { color: #e8b897; }
 
 
-body .nav-list .nav-list-link:hover        { color: #fb923c; background-color: rgba(251, 146, 60, 0.07); }
+body .nav-list .nav-list-item .nav-list-link:hover  { color: #fb923c; background-color: rgba(251, 146, 60, 0.07); }
 
 
-body .nav-list .nav-list-link.active       { color: #fb923c; background-color: rgba(251, 146, 60, 0.13); font-weight: 600; }
+body .nav-list .nav-list-item .nav-list-link.active { color: #fb923c; background-color: rgba(251, 146, 60, 0.13); font-weight: 600; }
 
 
 // ── Section 4: Body content links ─────────────────────────────────────
@@ -63,6 +66,15 @@ body .main-content table th                { background-color: #2a1508; color: #
 
 // ── Section 6: Search box focus ring ──────────────────────────────────
 body .search-input:focus                   { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+
+// 1.4.3: the theme draws each result's page name in the link blue at half
+// opacity, 2.4:1 on #302d36. Full opacity in light grey is 7.9:1 there and
+// 9.6:1 on the #201f23 selected result; the section title in the link
+// colour is 6.0:1 and 7.2:1.
+body .search-result-doc.search-result-doc-parent { opacity: 1; color: #c9c5cc; }
+body .search-result-doc .search-result-icon      { color: #fb923c; }
+body .search-result,
+body .search-result-section                      { color: #fb923c; }
 
 // ── Section 7: Aux / external nav links ───────────────────────────────
 body .aux-nav-list-item a                  { color: #fb923c; }
@@ -214,6 +226,65 @@ body .main-content a.page-nav-link:focus-visible {
 // The theme's text-grey-dk-100 (#5c5962) is 2.2:1 on the #27262b page, so
 // footer_custom.html uses this class instead: #a3a0a8 is 5.8:1.
 body .site-credit { color: #a3a0a8; }
+
+// ── Section 12: Primary button ────────────────────────────────────────
+// The theme's .btn-primary is blue, and Section 4 turns its text orange:
+// 2.9:1 to 3.6:1 (1.4.3). White on darker stops of the accent is 5.2:1 at
+// the top and 7.3:1 at the bottom, and 7.3:1 to 9.4:1 on hover.
+body .main-content a.btn-primary {
+  color:            #ffffff;
+  background-color: #9a3412;
+  background-image: linear-gradient(#c2410c, #9a3412);
+  text-decoration:  none;
+}
+
+body .main-content a.btn-primary:hover,
+body .main-content a.btn-primary:active {
+  color:            #ffffff;
+  background-color: #7c2d12;
+  background-image: linear-gradient(#9a3412, #7c2d12);
+  text-decoration:  none;
+}
+
+body .main-content a.btn:focus-visible {
+  outline:        2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+// ── Section 13: Diagrams ──────────────────────────────────────────────
+// Mermaid's default theme draws connectors and arrowheads in #333333,
+// 1.2:1 on the #27262b page (1.4.11). #a3a0a8 is 5.8:1. Mermaid scopes its
+// own rules to the diagram's id, so these need !important.
+.main-content .language-mermaid svg .flowchart-link {
+  stroke: #a3a0a8 !important;
+}
+
+.main-content .language-mermaid svg marker path,
+.main-content .language-mermaid svg .marker {
+  fill:   #a3a0a8 !important;
+  stroke: #a3a0a8 !important;
+}
+
+// Each diagram sits in a figure with a caption (see the pages). The script
+// in head_custom.html keeps label text from shrinking below about 12px, so
+// a wide diagram scrolls sideways inside its pre instead. #c9c5cc is 9.3:1.
+.main-content figure.diagram {
+  margin: 1.5rem 0;
+}
+
+.main-content figure.diagram pre {
+  margin:     0;
+  padding:    0.5rem 0;
+  overflow-x: auto;
+}
+
+.main-content figure.diagram figcaption {
+  margin-top:  0.5rem;
+  color:       #c9c5cc;
+  font-size:   0.875rem;
+  line-height: 1.5;
+  text-align:  center;
+}
 
 
 // ══════════════════════════════════════════════════════════════════════

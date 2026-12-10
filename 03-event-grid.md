@@ -29,6 +29,8 @@ Azure Event Grid is a **fully managed event routing service** that uses a publis
 
 Event Grid is the backbone of **event-driven architecture** on Azure, enabling serverless triggers, reactive automation, and integration between Azure services without polling.
 
+<figure class="diagram" markdown="1">
+
 ```mermaid
 flowchart LR
     subgraph Sources["Event Sources (Publishers)"]
@@ -59,6 +61,9 @@ flowchart LR
     T2 --> EHO
     T2 --> SQ
 ```
+
+<figcaption>Azure services and custom applications publish events to system topics, custom topics and event domains, which push them to handlers such as Azure Functions, webhooks, Logic Apps, Service Bus, Event Hubs and Storage Queues.</figcaption>
+</figure>
 
 ---
 
