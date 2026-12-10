@@ -265,6 +265,18 @@
        what scrolls: it gets tabindex and a name but keeps its table
        role. Other scrollers also become a labelled region.
     2. Task-list checkboxes are labelled with their item's text (4.1.2).
+    3. Each diagram sits in a <figure class="diagram"> in the page. Its
+       SVG becomes an image named after the figure's caption (1.1.1), and
+       keeps at least 75% of its natural size, so labels stay at about
+       12px or more and a wide diagram scrolls sideways in its <pre>
+       (which item 1 then makes focusable) instead of shrinking (1.4.4).
+    4. Search: the theme's results become a listbox the search box
+       controls, as a combobox. Each result link is itself the option, out
+       of the Tab order, and the arrow-key selection is passed on through
+       aria-activedescendant (4.1.2). A status line announces the number
+       of results (4.1.3).
+    5. The sidebar link to the current page gets aria-current, and the
+       menu button says which navigation it opens.
 ───────────────────────────────────────────────────────── -->
 <script>
 (function () {
@@ -302,7 +314,10 @@
       var scrolls = (overflow === "auto" || overflow === "scroll") &&
                     el.scrollWidth > el.clientWidth + 1;
       var isTable = el.tagName === "TABLE";
-      if (scrolls) {
+      // The theme makes every code block a Tab stop whether it scrolls or
+      // not, so those always get a role and a name as well.
+      var themeStop = el.matches("div.highlight");
+      if (scrolls || themeStop) {
         // Number repeats, e.g. two tables under one heading, so each
         // name is unique.
         var label = regionLabel(el);
@@ -334,15 +349,117 @@
     });
   }
 
+  function nameDiagrams() {
+    document.querySelectorAll(".main-content figure.diagram").forEach(function (fig, i) {
+      var caption = fig.querySelector("figcaption");
+      var svg = fig.querySelector(".language-mermaid svg");
+      if (!caption || !svg) { return; }
+      if (!caption.id) { caption.id = "diagram-caption-" + (i + 1); }
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-labelledby", caption.id);
+      svg.removeAttribute("aria-roledescription");
+      // Mermaid draws the SVG at width 100% with its natural width as
+      // max-width, so on a narrow screen it would shrink without limit.
+      var natural = parseFloat(svg.style.maxWidth);
+      if (natural && !svg.style.minWidth) {
+        svg.style.minWidth = Math.round(natural * 0.75) + "px";
+      }
+    });
+  }
+
+  function initSearch() {
+    var input = document.getElementById("search-input");
+    var results = document.getElementById("search-results");
+    if (!input || !results) { return; }
+
+    // The theme empties #search-results on every keystroke, so the status
+    // line lives next to it, not inside.
+    var status = document.createElement("div");
+    status.className = "sr-only";
+    status.setAttribute("role", "status");
+    results.parentNode.insertBefore(status, results.nextSibling);
+
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    // With the options out of the Tab order, the browser would make the
+    // scrolling results box a Tab stop of its own, and the theme hides the
+    // results as soon as it takes focus, which drops focus to the page.
+    // The arrow keys scroll it instead.
+    results.setAttribute("tabindex", "-1");
+
+    var announceTimer;
+    function announce() {
+      var message = "";
+      if (input.value) {
+        var n = results.querySelectorAll(".search-result").length;
+        if (n) { message = n + (n === 1 ? " result" : " results"); }
+        else if (results.querySelector(".search-no-result")) { message = "No results found"; }
+      }
+      if (status.textContent !== message) { status.textContent = message; }
+    }
+
+    function sync() {
+      var list = results.querySelector(".search-results-list");
+      var open = document.documentElement.classList.contains("search-active");
+      var active = null;
+      if (list) {
+        list.id = "search-results-list";
+        list.setAttribute("role", "listbox");
+        list.setAttribute("aria-label", "Search results");
+        input.setAttribute("aria-controls", list.id);
+      } else {
+        input.removeAttribute("aria-controls");
+      }
+      results.querySelectorAll(".search-result").forEach(function (option, i) {
+        var selected = option.classList.contains("active");
+        option.parentElement.setAttribute("role", "none");
+        option.setAttribute("role", "option");
+        option.setAttribute("tabindex", "-1");
+        option.setAttribute("aria-selected", selected ? "true" : "false");
+        option.id = "search-result-" + (i + 1);
+        if (selected) { active = option; }
+      });
+      input.setAttribute("aria-expanded", open && list ? "true" : "false");
+      if (active) {
+        input.setAttribute("aria-activedescendant", active.id);
+        active.scrollIntoView({ block: "nearest" });
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+      // Results arrive in batches of ten, so wait for them to settle.
+      clearTimeout(announceTimer);
+      announceTimer = setTimeout(announce, 500);
+    }
+
+    var observer = new MutationObserver(sync);
+    observer.observe(results, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  function markNavigation() {
+    var current = document.querySelector("#site-nav .nav-list-link.active");
+    if (current) { current.setAttribute("aria-current", "page"); }
+    var menu = document.getElementById("menu-button");
+    if (menu && document.getElementById("site-nav")) { menu.setAttribute("aria-controls", "site-nav"); }
+  }
+
   function debounce(fn, ms) {
     var t;
     return function () { clearTimeout(t); t = setTimeout(fn, ms); };
   }
 
+  function refreshRegions() {
+    nameDiagrams();
+    labelScrollRegions();
+  }
+
   function init() {
     labelChecklists();
-    labelScrollRegions();
-    var relabel = debounce(labelScrollRegions, 200);
+    markNavigation();
+    initSearch();
+    refreshRegions();
+    var relabel = debounce(refreshRegions, 200);
     window.addEventListener("resize", relabel);
     window.addEventListener("load", relabel);
     // Mermaid draws its diagrams after the page loads, which can change
