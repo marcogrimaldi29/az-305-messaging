@@ -13,6 +13,8 @@ mermaid: true
 **Hyper-scale event streaming platform — ingest millions of events per second with replay**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-messaging/){: .back-to-home }
+
 ---
 
 ## Table of Contents

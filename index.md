@@ -16,8 +16,8 @@ mermaid: true
 [![marcogrimaldi29.com](https://img.shields.io/badge/Blog-marcogrimaldi29.com-blue?logo=rss)](https://marcogrimaldi29.com)
 [![AZ-305 Study Notes](https://img.shields.io/badge/AZ--305-Study%20Notes-blue?logo=microsoftazure)](https://marcogrimaldi29.com/az-305-study-notes/)
 
-[Start Studying →](/az-305-messaging/01-service-bus/){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[View on GitHub](https://github.com/marcogrimaldi29/az-305-messaging){: .btn .fs-5 .mb-4 .mb-md-0 }
+[Start Studying →](/az-305-messaging/01-service-bus/){: .btn .home-btn .home-btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[View on GitHub](https://github.com/marcogrimaldi29/az-305-messaging){: .btn .home-btn .fs-5 .mb-4 .mb-md-0 }
 
 > - 🎯 **Purpose:** Deep-dive study notes covering the four core Azure Messaging services tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.  
 > - 📅 **Version:** 2026 — aligned with the [AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) *Skills measured as of April 17, 2026*  
@@ -31,14 +31,14 @@ mermaid: true
 
 This companion repository to the [AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) zooms into **Azure Messaging** — one of the most comparison-heavy topic clusters on the exam — with the depth needed to answer *"which service and why?"* questions confidently.
 
-| File | Coverage |
-|------|----------|
-| [📨 01 — Azure Service Bus](01-service-bus.md) | Queues, Topics, Sessions, Dead-lettering, SKUs, SLAs |
-| [📦 02 — Azure Storage Queues](02-storage-queues.md) | AT-LEAST-ONCE, visibility timeout, limits, integration |
-| [🏁 03 — Azure Event Grid](03-event-grid.md) | Event routing, topics, domains, filters, delivery |
-| [🟩 04 — Azure Event Hubs](04-event-hubs.md) | Partitions, consumer groups, Capture, Kafka, SKUs |
-| [📊 05 — Feature Comparison](05-feature-comparison.md) | Side-by-side tables: delivery, ordering, replay, limits |
-| [🎯 06 — Exam Caveats & Cheatsheet](06-exam-caveats-cheatsheet.md) | Decision trees, exam traps, quick-fire facts |
+| File | Coverage | Open |
+|------|----------|------|
+| [📨 01 — Azure Service Bus](01-service-bus.md) | Queues, Topics, Sessions, Dead-lettering, SKUs, SLAs | [Read →](01-service-bus.md){: .btn .home-btn aria-label="Read 01 — Azure Service Bus" } |
+| [📦 02 — Azure Storage Queues](02-storage-queues.md) | AT-LEAST-ONCE, visibility timeout, limits, integration | [Read →](02-storage-queues.md){: .btn .home-btn aria-label="Read 02 — Azure Storage Queues" } |
+| [🏁 03 — Azure Event Grid](03-event-grid.md) | Event routing, topics, domains, filters, delivery | [Read →](03-event-grid.md){: .btn .home-btn aria-label="Read 03 — Azure Event Grid" } |
+| [🟩 04 — Azure Event Hubs](04-event-hubs.md) | Partitions, consumer groups, Capture, Kafka, SKUs | [Read →](04-event-hubs.md){: .btn .home-btn aria-label="Read 04 — Azure Event Hubs" } |
+| [📊 05 — Feature Comparison](05-feature-comparison.md) | Side-by-side tables: delivery, ordering, replay, limits | [Read →](05-feature-comparison.md){: .btn .home-btn aria-label="Read 05 — Feature Comparison" } |
+| [🎯 06 — Exam Caveats & Cheatsheet](06-exam-caveats-cheatsheet.md) | Decision trees, exam traps, quick-fire facts | [Read →](06-exam-caveats-cheatsheet.md){: .btn .home-btn aria-label="Read 06 — Exam Caveats & Cheatsheet" } |
 
 ---
 
@@ -82,6 +82,6 @@ This site uses **[Umami](https://umami.is/)** for privacy-friendly analytics.
 
 The **[Just the Docs](https://github.com/just-the-docs/just-the-docs)** theme is used for a clean, documentation-style layout. Licensed under [MIT](https://opensource.org/license/MIT).
 
-Created with the help of AI. Model used: **[Claude Sonnet 4.6](https://www.anthropic.com/news/claude-sonnet-4-6)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
+Created with the help of AI. Models used: several versions of **[Claude Sonnet](https://www.anthropic.com/claude/sonnet)** and **[Claude Opus](https://www.anthropic.com/claude/opus)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
 
 > *Not affiliated with or endorsed by Microsoft.*
