@@ -13,6 +13,8 @@ mermaid: true
 **Simple, massively scalable queue storage for decoupled workloads — at minimal cost**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-messaging/){: .back-to-home }
+
 ---
 
 ## Table of Contents

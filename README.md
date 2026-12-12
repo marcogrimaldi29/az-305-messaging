@@ -13,7 +13,6 @@
 > - ✍️ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)  
 > - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/) · [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/)
 
-
 ---
 
 ## 📋 Services Covered
@@ -22,7 +21,7 @@
 |---------|---------|--------------|
 | 📨 **Azure Service Bus** | Message queue / pub-sub | Enterprise messaging, ordered delivery, transactions |
 | 📦 **Azure Storage Queues** | Simple queue | Lightweight decoupling, large backlogs, low cost |
-| 🏁 **Azure Event Grid** | Event routing (push) | React to state changes, serverless triggers |
+| 🏁 **Azure Event Grid** | Event routing (push, or pull on the Standard tier) | React to state changes, serverless triggers |
 | 🟩 **Azure Event Hubs** | Event streaming | High-throughput telemetry, log aggregation, Kafka |
 
 ---
@@ -45,7 +44,7 @@ az-305-messaging/
 
 ## 🔑 Why This Exists
 
-Messaging services are among the **most comparison-heavy topics** on the AZ-305 exam. The exam doesn't just ask what each service does — it presents scenarios where multiple services are plausible and asks which is the **best fit given constraints** such as:
+Messaging services are among the **most comparison-heavy topics** on the AZ-305 exam. The exam doesn't just ask what each service does — it presents scenarios where multiple services are plausible and asks which is the **best fit for the constraints**. Questions to ask yourself:
 
 - Ordering guarantees required?
 - Message replay / retention needed?
@@ -80,7 +79,7 @@ This repository gives you the precise differentiators to answer those questions 
 - 📐 Know the **Event Grid vs Event Hubs** distinction: routing vs streaming
 - ⚡ Memorise **throughput units, partitions, retention days** for Event Hubs
 - 🔐 Know which features require **Service Bus Premium** (private endpoints and service endpoints, Geo-DR and Geo-Replication, customer-managed keys, messages up to 100 MB). Availability zones aren't one of them: they're automatic on every tier
-- 📊 SLA values for each service appear in availability scenario questions
+- 📊 Know the **SLA for each service and tier** — availability scenarios depend on them
 
 ---
 
@@ -92,9 +91,9 @@ This deep dive is hosted on **GitHub Pages** and published as a searchable websi
 
 The site includes full-text search, Mermaid diagram rendering, and mobile-friendly navigation, and it aims for WCAG 2.2 AA (see the [accessibility statement](.github/ACCESSIBILITY.md)).
 
-These notes are designed to be a structured, exam-focused summary of the most important concepts and services baseds on the official [Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) and its criteria.
+These notes are a structured, exam-focused summary of the key messaging concepts and services, based on the skills measured in the official [Microsoft AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305).
 
-Additional study notes maintained by me are also available for those pursuing Microsoft and Azure certifications at the following Landing Page:
+I also maintain study notes for other Microsoft and Azure certifications, all listed on one landing page:
 
 👉 **[🛬 Landing Page: Study Notes](https://marcogrimaldi29.com/study-notes/)**
 
@@ -102,11 +101,11 @@ Additional study notes maintained by me are also available for those pursuing Mi
 
 ## ✍️ About the Author
 
-These notes are maintained by **[Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/){:target="_blank"}** — Cloud Consultant, Language Trainer & Lifelong Learner.
+These notes are maintained by **[Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)** — Cloud Consultant, Language Trainer & Lifelong Learner.
 
-📍 **Find more content at [🏠 marcogrimaldi29.com](https://marcogrimaldi29.com){:target="_blank"}**
+📍 **Find more content at [🏠 marcogrimaldi29.com](https://marcogrimaldi29.com)**
 
-> The website is continuously updated and based on my personal study notes and experiences. If you have any feedback, suggestions, or corrections, feel free to [reach out](https://marcogrimaldi29.com/contact/){:target="_blank"}!
+> The website is based on my own study notes and experience, and I update it continuously. If you have any feedback, suggestions, or corrections, feel free to [reach out](https://marcogrimaldi29.com/contact/)!
 
 ---
 
@@ -137,6 +136,6 @@ If these notes helped you prepare for AZ-305, there are a couple of ways to show
 
 The **[Just the Docs](https://github.com/just-the-docs/just-the-docs)** theme is used for a clean, documentation-style layout. Licensed under [MIT](https://opensource.org/license/MIT).
 
-Created with the help of AI. Model used: **[Claude Sonnet 4.6](https://www.anthropic.com/news/claude-sonnet-4-6)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
+Created with the help of AI. Models used: several versions of **[Claude Sonnet](https://www.anthropic.com/claude/sonnet)** and **[Claude Opus](https://www.anthropic.com/claude/opus)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
 
 > *Not affiliated with or endorsed by Microsoft.*

@@ -13,6 +13,8 @@ mermaid: true
 **Serverless event routing at scale — react to state changes across Azure and custom sources**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-messaging/){: .back-to-home }
+
 ---
 
 ## Table of Contents
